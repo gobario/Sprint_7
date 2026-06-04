@@ -4,6 +4,7 @@ import allure
 from urls import CREATE_COURIER
 from data import CourierData
 from helpers import generate_random_string, delete_courier
+from messages import ErrorMessages
 
 
 @allure.feature("Создание курьера")
@@ -35,7 +36,7 @@ class TestCreateCourier:
         response = requests.post(CREATE_COURIER, data=payload)
 
         assert response.status_code == 409
-        assert "message" in response.json()
+        assert response.json()["message"] == ErrorMessages.COURIER_LOGIN_ALREADY_EXISTS
 
     @allure.title("Нельзя создать курьера без обязательного поля")
     def test_create_courier_without_required_field_returns_error(self):
@@ -47,7 +48,7 @@ class TestCreateCourier:
         response = requests.post(CREATE_COURIER, data=payload)
 
         assert response.status_code == 400
-        assert "message" in response.json()
+        assert response.json()["message"] == ErrorMessages.CREATE_COURIER_NOT_ENOUGH_DATA
 
     @allure.title("Если логин уже существует, возвращается ошибка")
     def test_create_courier_with_existing_login_returns_error(self, new_courier):
